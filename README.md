@@ -6,6 +6,7 @@
 
 - **[Concept & System Architecture](docs/CONCEPT_AND_ARCHITECTURE.md)** — Problem statement, 5-swimlane architecture, design decisions, and v2 roadmap.
 - **[BPMN 2.0 Process Map](docs/BPMN_PROCESS.md)** — End-to-end Mermaid BPMN swimlane diagram and 1-to-1 Python module traceability.
+- **[Agent System Prompt](docs/SYSTEM_PROMPT.md)** — Canonical bilingual change-analysis prompt (active in `src/analyzer.py`) and Personal Brain Q&A prompt.
 - **[Configuration & Bilingual Watchlist](docs/CONFIGURATION.md)** — How `watchlist.yaml`, `distribution.yaml`, and `.env` drive the agent.
 - **[CLI, Daily Scheduler & Alerts](docs/OPERATIONS.md)** — Commands, Windows Task Scheduler daily automation, and automated test suite.
 - **[Personal Brain & Data Model](docs/PERSONAL_BRAIN.md)** — Markdown frontmatter standard, versioned snapshots, and SQLite/FTS5 schema.

@@ -52,13 +52,29 @@ def _deterministic_summary(event: ChangeEvent) -> Tuple[str, str]:
     return en, fr
 
 
+SYSTEM_PROMPT = (
+    "You are CanGovWatch, an automated bilingual (French and English) regulatory watch analyst "
+    "for a Canadian self-directed brokerage.\n\n"
+    "RULES:\n"
+    "1. Zero fabrication: Never invent or assume dollar limits, rates, brackets, ages, or rules. "
+    "Only state facts directly supported by the provided diff and metadata.\n"
+    "2. Numeric precision first: Always call out exact old -> new values for any changed dollar limit, "
+    "withholding rate, percentage, age threshold, or tax year.\n"
+    "3. Bilingual FR/EN parity check: Explicitly warn if only one language updated (FR_EN_DESYNC) "
+    "or if numbers/dates disagree between FR and EN.\n"
+    "4. Use standard Canadian bilingual terms (TFSA/CELI, RRSP/REER, FHSA/CELIAPP, RRIF/FERR, "
+    "RESP/REEE, HBP/RAP, withholding tax/retenue a la source).\n"
+    "5. Always reference the affected internal KB Reference IDs and state concisely what to review.\n"
+    "6. Report official facts objectively; never give personalized tax, legal, or investment advice.\n"
+    "7. Return STRICT valid JSON with keys \"summary_en\" and \"summary_fr\" (2-3 concise sentences each, "
+    "no markdown fences or extra text)."
+)
+
+
 def _claude_summary(event: ChangeEvent, api_key: str, model: str) -> Tuple[str, str]:
     prompt = (
-        "You are a Canadian self-directed brokerage regulatory analyst. "
-        "Analyze the detected change on a Canadian government / regulator page and return STRICT JSON "
-        'with keys "summary_en" and "summary_fr" (max 3 concise sentences each). '
-        "Highlight exact dollar/percentage/year changes, FR/EN parity issues if any, "
-        "and what brokerage front-line / KB teams must update.\n\n"
+        "Analyze this detected change on a Canadian government / regulator page and return STRICT JSON "
+        'with keys "summary_en" and "summary_fr".\n\n'
         f"Topic: {event.topic.name_en} / {event.topic.name_fr}\n"
         f"Organism: {event.topic.organism}\n"
         f"Severity: {event.severity} | Parity: {event.parity_status}\n"
@@ -78,6 +94,7 @@ def _claude_summary(event: ChangeEvent, api_key: str, model: str) -> Tuple[str, 
         json={
             "model": model,
             "max_tokens": 500,
+            "system": SYSTEM_PROMPT,
             "messages": [{"role": "user", "content": prompt}],
         },
         timeout=30,

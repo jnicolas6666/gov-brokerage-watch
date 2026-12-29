@@ -5,6 +5,7 @@
 ## Architecture & Design
 * [Concept & System Architecture](docs/CONCEPT_AND_ARCHITECTURE.md)
 * [BPMN 2.0 Process Map](docs/BPMN_PROCESS.md)
+* [Agent System Prompt](docs/SYSTEM_PROMPT.md)
 
 ## Setup & Operations
 * [Configuration & Bilingual Watchlist](docs/CONFIGURATION.md)
