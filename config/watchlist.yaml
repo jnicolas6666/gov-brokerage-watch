@@ -1,0 +1,112 @@
+# CanGovWatch — Bilingual Canadian Government & Regulator Watchlist
+# Each topic tracks BOTH French (fr) and English (en) official pages
+# and maps directly to internal Knowledge Base Reference IDs.
+
+settings:
+  user_agent: "CanGovWatch-BrokerageWatch/1.0 (Internal Regulatory Freshness Monitor; Canada)"
+  request_timeout_sec: 20
+  delay_between_requests_sec: 1.0
+  max_retries: 3
+  broken_link_threshold: 3
+
+topics:
+  - id: tfsa-limits
+    name_en: "TFSA — Contributions & Room Overview"
+    name_fr: "CELI — Cotisations et droits de cotisation"
+    organism: "CRA / ARC"
+    category: "tax-limits"
+    frequency: "daily"
+    kb_references: ["R-RF-02", "R-ACC-03"]
+    key_terms: ["plafond", "cotisation", "dollar limit", "contribution", "TFSA", "CELI"]
+    urls:
+      fr: "https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/compte-epargne-libre-impot/cotisations.html"
+      en: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/contributions.html"
+
+  - id: registered-plan-limits
+    name_en: "MP, DB, RRSP, DPSP, ALDA & TFSA Annual Limits Table"
+    name_fr: "Plafonds annuels CD, PD, REER, RPDB, RVDAA et CELI"
+    organism: "CRA / ARC"
+    category: "tax-limits"
+    frequency: "daily"
+    kb_references: ["R-RF-02", "R-ACC-01", "R-ACC-03"]
+    key_terms: ["RRSP", "REER", "TFSA", "CELI", "YMPE", "MGAP", "limit", "plafond"]
+    urls:
+      fr: "https://www.canada.ca/fr/agence-revenu/services/impot/administrateurs-regimes-enregistres/fesp/plafonds-cd-reer-rpdb-celi-mgap.html"
+      en: "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+
+  - id: fhsa-limits
+    name_en: "FHSA — Contributing to Your FHSA"
+    name_fr: "CELIAPP — Cotiser à un CELIAPP"
+    organism: "CRA / ARC"
+    category: "tax-limits"
+    frequency: "daily"
+    kb_references: ["R-RF-02", "R-ACC-04"]
+    key_terms: ["FHSA", "CELIAPP", "8,000", "8 000", "40,000", "40 000", "plafond", "limit"]
+    urls:
+      fr: "https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/compte-epargne-libre-impot-achat-premiere-propriete/cotiser-un-celiapp.html"
+      en: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/contributing-your-fhsa.html"
+
+  - id: rrsp-contributions
+    name_en: "RRSP / PRPP — Contributing & Deduction Limits"
+    name_fr: "REER / RPAC — Cotiser et plafonds de déduction"
+    organism: "CRA / ARC"
+    category: "tax-limits"
+    frequency: "daily"
+    kb_references: ["R-RF-02", "R-ACC-01"]
+    key_terms: ["RRSP", "REER", "deduction", "déduction", "18%", "deadline", "date limite"]
+    urls:
+      fr: "https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/reer-regimes-connexes/cotiser-a-reer-a-rpac-a.html"
+      en: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/contributing-a-rrsp-prpp.html"
+
+  - id: rrsp-withholding-tax
+    name_en: "RRSP — Tax Rates on Withdrawals (Withholding)"
+    name_fr: "REER — Taux de retenue d'impôt sur les retraits"
+    organism: "CRA / ARC"
+    category: "withholding-tax"
+    frequency: "daily"
+    kb_references: ["R-RF-01", "P-MM-02", "P-MM-03"]
+    key_terms: ["withholding", "retenue", "5,000", "15,000", "10%", "20%", "30%", "Quebec", "Québec"]
+    urls:
+      fr: "https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/reer-regimes-connexes/faire-retrait/taux-retenue.html"
+      en: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/making-withdrawals/tax-rates-on-withdrawals.html"
+
+  - id: rrif-minimums
+    name_en: "RRIF — Receiving Income & Minimum Withdrawals"
+    name_fr: "FERR — Recevoir un revenu et retraits minimums"
+    organism: "CRA / ARC"
+    category: "retirement-rules"
+    frequency: "daily"
+    kb_references: ["R-ACC-05", "R-TAX-09"]
+    key_terms: ["RRIF", "FERR", "minimum", "71", "prescribed factor", "facteur"]
+    urls:
+      fr: "https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/fonds-enregistre-revenu-retraite-ferr/recevoir-revenu-ferr.html"
+      en: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-retirement-income-fund-rrif/receiving-income-a-rrif.html"
+
+  - id: resp-limits
+    name_en: "RESP — Contributions & Lifetime Limit"
+    name_fr: "REEE — Cotisations et plafond à vie"
+    organism: "CRA / ARC"
+    category: "tax-limits"
+    frequency: "daily"
+    kb_references: ["R-RF-02", "R-ACC-06"]
+    key_terms: ["RESP", "REEE", "50,000", "50 000", "lifetime", "viager"]
+    urls:
+      fr: "https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/regime-enregistre-epargne-etudes-reee/cotisations-a-reee.html"
+      en: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-education-savings-plans-resps/resp-contributions.html"
+
+  - id: hbp-rules
+    name_en: "Home Buyers' Plan (HBP) — Eligibility & Withdrawal Limit"
+    name_fr: "Régime d'accession à la propriété (RAP) — Règles et plafond"
+    organism: "CRA / ARC"
+    category: "retirement-rules"
+    frequency: "daily"
+    kb_references: ["R-ACC-01", "P-MM-02"]
+    key_terms: ["HBP", "RAP", "60,000", "60 000", "repayment", "remboursement"]
+    urls:
+      fr: "https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/reer-regimes-connexes/est-regime-accession-a-propriete.html"
+      en: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan.html"
+
+# Note for v2:
+# Sites with strict WAF/bot protection (e.g. CIRO/OCRI, Revenu Québec) return HTTP 403/410
+# to simple HTTP requests and are best watched via official RSS feeds or a headless browser
+# adapter (Playwright) in fetcher.py.

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CanGovWatch — Personal Brain & Regulatory Watch Dashboard</title>
+<style>
+  :root { --bg:#0f172a; --surf:#1e293b; --surf2:#263449; --bdr:#334155; --txt:#f1f5f9; --mut:#94a3b8; --acc:#38bdf8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--txt); padding:26px; line-height:1.5; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px; border-bottom:1px solid var(--bdr); padding-bottom:16px; margin-bottom:22px; }
+  h1 { font-size:24px; } h1 span { color:var(--acc); }
+  .sub { color:var(--mut); font-size:12.5px; }
+  a { color:var(--acc); text-decoration:none; } a:hover { text-decoration:underline; }
+  code { background:var(--surf2); color:var(--acc); padding:1px 6px; border-radius:4px; font-size:12px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:24px; }
+  .kpi { background:var(--surf); border:1px solid var(--bdr); border-radius:10px; padding:14px 16px; }
+  .kpi .val { font-size:26px; font-weight:700; color:var(--acc); }
+  .kpi .lbl { font-size:12px; color:var(--mut); margin-top:2px; }
+  section { margin-bottom:28px; }
+  h2 { font-size:17px; margin-bottom:12px; color:#e2e8f0; display:flex; align-items:center; justify-content:space-between; }
+  table { width:100%; border-collapse:collapse; background:var(--surf); border:1px solid var(--bdr); border-radius:10px; overflow:hidden; font-size:13px; }
+  th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--bdr); vertical-align:top; }
+  th { background:var(--surf2); color:var(--acc); font-weight:600; }
+  tr:last-child td { border-bottom:none; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+  .pill.ok { background:rgba(34,197,94,.2); color:#4ade80; }
+  .pill.info { background:rgba(56,189,248,.2); color:#38bdf8; }
+  .pill.warn { background:rgba(251,146,60,.2); color:#fb923c; }
+  .pill.crit { background:rgba(248,113,113,.2); color:#f87171; }
+  .pill.muted { background:rgba(148,163,184,.18); color:#cbd5e1; }
+  .filters { display:flex; gap:6px; }
+  .fbtn { background:var(--surf); border:1px solid var(--bdr); color:var(--mut); padding:4px 10px; border-radius:6px; cursor:pointer; font-size:12px; }
+  .fbtn.active { background:var(--acc); color:#0f172a; border-color:var(--acc); font-weight:700; }
+  .change-card { background:var(--surf); border:1px solid var(--bdr); border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+  .cc-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+  .change-card p { font-size:13.5px; margin-bottom:4px; }
+  .delta { background:rgba(248,113,113,.12); border:1px solid rgba(248,113,113,.3); border-radius:6px; padding:6px 10px; margin:8px 0; font-size:12.5px; color:#fecaca; }
+  .cc-foot { margin-top:8px; font-size:12px; color:var(--mut); }
+  details { margin-top:8px; }
+  summary { cursor:pointer; color:var(--acc); font-size:12.5px; }
+  pre { background:#0b1220; color:#cbd5e1; padding:10px; border-radius:6px; overflow-x:auto; font-size:11.5px; margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1><span>CanGovWatch</span> — Personal Brain &amp; Watch Dashboard</h1>
+    <div class="sub">Last run: 2026-12-29 17:39:57 UTC · Generated 2026-12-29 19:20 UTC</div>
+  </div>
+  <div class="sub">
+    <a href="../docs/bpmn_viewer.html">Open BPMN Process Map →</a> &nbsp;·&nbsp;
+    <a href="../brain/CHANGELOG.md">Open Master CHANGELOG.md →</a>
+  </div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><div class="val">8</div><div class="lbl">Watched Topics</div></div>
+  <div class="kpi"><div class="val">16</div><div class="lbl">Bilingual Pages in Brain</div></div>
+  <div class="kpi"><div class="val">8</div><div class="lbl">Logged Change Events</div></div>
+  <div class="kpi"><div class="val" style="color:#f87171;">0</div><div class="lbl">Critical (Numeric/Rate)</div></div>
+  <div class="kpi"><div class="val" style="color:#fb923c;">0</div><div class="lbl">FR/EN Desync Flags</div></div>
+  <div class="kpi"><div class="val" style="color:#4ade80;">0</div><div class="lbl">Fetch Errors</div></div>
+</div>
+
+<section>
+  <h2>Bilingual Watchlist Status (FR + EN)</h2>
+  <table>
+    <thead><tr><th>Topic / Organism</th><th>Linked KB Refs</th><th>French (FR)</th><th>English (EN)</th></tr></thead>
+    <tbody><tr>
+              <td><strong>fhsa-limits</strong><br><span class="sub">CRA / ARC · tax-limits</span></td>
+              <td><code>R-RF-02</code> <code>R-ACC-04</code></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>6160w · mod 2026-09-17 · <a href='https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/compte-epargne-libre-impot-achat-premiere-propriete/cotiser-un-celiapp.html' target='_blank'>open</a></span></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>4906w · mod 2026-09-17 · <a href='https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/contributing-your-fhsa.html' target='_blank'>open</a></span></td>
+            </tr><tr>
+              <td><strong>hbp-rules</strong><br><span class="sub">CRA / ARC · retirement-rules</span></td>
+              <td><code>R-ACC-01</code> <code>P-MM-02</code></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>383w · mod 2026-02-17 · <a href='https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/reer-regimes-connexes/est-regime-accession-a-propriete.html' target='_blank'>open</a></span></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>310w · mod 2026-02-17 · <a href='https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan.html' target='_blank'>open</a></span></td>
+            </tr><tr>
+              <td><strong>registered-plan-limits</strong><br><span class="sub">CRA / ARC · tax-limits</span></td>
+              <td><code>R-RF-02</code> <code>R-ACC-01</code> <code>R-ACC-03</code></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>1319w · mod 2026-12-01 · <a href='https://www.canada.ca/fr/agence-revenu/services/impot/administrateurs-regimes-enregistres/fesp/plafonds-cd-reer-rpdb-celi-mgap.html' target='_blank'>open</a></span></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>835w · mod 2026-12-01 · <a href='https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html' target='_blank'>open</a></span></td>
+            </tr><tr>
+              <td><strong>resp-limits</strong><br><span class="sub">CRA / ARC · tax-limits</span></td>
+              <td><code>R-RF-02</code> <code>R-ACC-06</code></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>1552w · mod 2026-10-29 · <a href='https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/regime-enregistre-epargne-etudes-reee/cotisations-a-reee.html' target='_blank'>open</a></span></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>1388w · mod 2026-10-29 · <a href='https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-education-savings-plans-resps/resp-contributions.html' target='_blank'>open</a></span></td>
+            </tr><tr>
+              <td><strong>rrif-minimums</strong><br><span class="sub">CRA / ARC · retirement-rules</span></td>
+              <td><code>R-ACC-05</code> <code>R-TAX-09</code></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>839w · mod 2026-01-06 · <a href='https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/fonds-enregistre-revenu-retraite-ferr/recevoir-revenu-ferr.html' target='_blank'>open</a></span></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>700w · mod 2026-01-06 · <a href='https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-retirement-income-fund-rrif/receiving-income-a-rrif.html' target='_blank'>open</a></span></td>
+            </tr><tr>
+              <td><strong>rrsp-contributions</strong><br><span class="sub">CRA / ARC · tax-limits</span></td>
+              <td><code>R-RF-02</code> <code>R-ACC-01</code></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>79w · mod 2025-01-02 · <a href='https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/reer-regimes-connexes/cotiser-a-reer-a-rpac-a.html' target='_blank'>open</a></span></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>60w · mod 2025-01-02 · <a href='https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/contributing-a-rrsp-prpp.html' target='_blank'>open</a></span></td>
+            </tr><tr>
+              <td><strong>rrsp-withholding-tax</strong><br><span class="sub">CRA / ARC · withholding-tax</span></td>
+              <td><code>R-RF-01</code> <code>P-MM-02</code> <code>P-MM-03</code></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>260w · mod 2026-01-29 · <a href='https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/reer-regimes-connexes/faire-retrait/taux-retenue.html' target='_blank'>open</a></span></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>199w · mod 2026-01-29 · <a href='https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/making-withdrawals/tax-rates-on-withdrawals.html' target='_blank'>open</a></span></td>
+            </tr><tr>
+              <td><strong>tfsa-limits</strong><br><span class="sub">CRA / ARC · tax-limits</span></td>
+              <td><code>R-RF-02</code> <code>R-ACC-03</code></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>164w · mod 2026-01-06 · <a href='https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/sujets/compte-epargne-libre-impot/cotisations.html' target='_blank'>open</a></span></td>
+              <td><span class='pill info'>BASELINE</span> <span class='sub'>128w · mod 2026-01-06 · <a href='https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/contributions.html' target='_blank'>open</a></span></td>
+            </tr></tbody>
+  </table>
+</section>
+
+<section>
+  <h2>
+    <span>Change Log</span>
+    <span class="filters">
+      <button class="fbtn active" onclick="filterSev('ALL', this)">All</button>
+      <button class="fbtn" onclick="filterSev('CRITICAL', this)">Critical</button>
+      <button class="fbtn" onclick="filterSev('MODERATE', this)">Moderate</button>
+      <button class="fbtn" onclick="filterSev('MINOR', this)">Minor</button>
+    </span>
+  </h2>
+  <div id="changes-list">
+    <div class="change-card" data-sev="MINOR">
+              <div class="cc-head">
+                <div>
+                  <span class="pill info">MINOR</span>
+                  <span class="pill muted">BASELINE</span>
+                  <strong style="margin-left:6px;">Home Buyers&#x27; Plan (HBP) — Eligibility &amp; Withdrawal Limit</strong>
+                  <span class="sub">(hbp-rules)</span>
+                </div>
+                <span class="sub">2026-12-29 17:40:12 UTC</span>
+              </div>
+              <p><strong>EN:</strong> Initial baseline captured for Home Buyers&#x27; Plan (HBP) — Eligibility &amp; Withdrawal Limit (CRA / ARC). Cleaned FR and EN snapshots stored in Personal Brain. Linked KB: R-ACC-01, P-MM-02.</p>
+              <p><strong>FR:</strong> Capture initiale enregistrée pour Régime d&#x27;accession à la propriété (RAP) — Règles et plafond (CRA / ARC). Versions FR et EN nettoyées dans le cerveau personnel. Pages KB liées : R-ACC-01, P-MM-02.</p>
+              
+              <div class="cc-foot">Organism: CRA / ARC · Linked KB: <code>R-ACC-01</code> <code>P-MM-02</code> · Analyzer: <code>deterministic</code></div>
+              <details><summary>Inspect Diff</summary><pre>(Initial baseline capture into Personal Brain)
+
+(Initial baseline capture into Personal Brain)</pre></details>
+            </div><div class="change-card" data-sev="MINOR">
+              <div class="cc-head">
+                <div>
+                  <span class="pill info">MINOR</span>
+                  <span class="pill muted">BASELINE</span>
+                  <strong style="margin-left:6px;">RESP — Contributions &amp; Lifetime Limit</strong>
+                  <span class="sub">(resp-limits)</span>
+                </div>
+                <span class="sub">2026-12-29 17:40:10 UTC</span>
+              </div>
+              <p><strong>EN:</strong> Initial baseline captured for RESP — Contributions &amp; Lifetime Limit (CRA / ARC). Cleaned FR and EN snapshots stored in Personal Brain. Linked KB: R-RF-02, R-ACC-06.</p>
+              <p><strong>FR:</strong> Capture initiale enregistrée pour REEE — Cotisations et plafond à vie (CRA / ARC). Versions FR et EN nettoyées dans le cerveau personnel. Pages KB liées : R-RF-02, R-ACC-06.</p>
+              
+              <div class="cc-foot">Organism: CRA / ARC · Linked KB: <code>R-RF-02</code> <code>R-ACC-06</code> · Analyzer: <code>deterministic</code></div>
+              <details><summary>Inspect Diff</summary><pre>(Initial baseline capture into Personal Brain)
+
+(Initial baseline capture into Personal Brain)</pre></details>
+            </div><div class="change-card" data-sev="MINOR">
+              <div class="cc-head">
+                <div>
+                  <span class="pill info">MINOR</span>
+                  <span class="pill muted">BASELINE</span>
+                  <strong style="margin-left:6px;">RRIF — Receiving Income &amp; Minimum Withdrawals</strong>
+                  <span class="sub">(rrif-minimums)</span>
+                </div>
+                <span class="sub">2026-12-29 17:40:08 UTC</span>
+              </div>
+              <p><strong>EN:</strong> Initial baseline captured for RRIF — Receiving Income &amp; Minimum Withdrawals (CRA / ARC). Cleaned FR and EN snapshots stored in Personal Brain. Linked KB: R-ACC-05, R-TAX-09.</p>
+              <p><strong>FR:</strong> Capture initiale enregistrée pour FERR — Recevoir un revenu et retraits minimums (CRA / ARC). Versions FR et EN nettoyées dans le cerveau personnel. Pages KB liées : R-ACC-05, R-TAX-09.</p>
+              
+              <div class="cc-foot">Organism: CRA / ARC · Linked KB: <code>R-ACC-05</code> <code>R-TAX-09</code> · Analyzer: <code>deterministic</code></div>
+              <details><summary>Inspect Diff</summary><pre>(Initial baseline capture into Personal Brain)
+
+(Initial baseline capture into Personal Brain)</pre></details>
+            </div><div class="change-card" data-sev="MINOR">
+              <div class="cc-head">
+                <div>
+                  <span class="pill info">MINOR</span>
+                  <span class="pill muted">BASELINE</span>
+                  <strong style="margin-left:6px;">RRSP — Tax Rates on Withdrawals (Withholding)</strong>
+                  <span class="sub">(rrsp-withholding-tax)</span>
+                </div>
+                <span class="sub">2026-12-29 17:40:06 UTC</span>
+              </div>
+              <p><strong>EN:</strong> Initial baseline captured for RRSP — Tax Rates on Withdrawals (Withholding) (CRA / ARC). Cleaned FR and EN snapshots stored in Personal Brain. Linked KB: R-RF-01, P-MM-02, P-MM-03.</p>
+              <p><strong>FR:</strong> Capture initiale enregistrée pour REER — Taux de retenue d&#x27;impôt sur les retraits (CRA / ARC). Versions FR et EN nettoyées dans le cerveau personnel. Pages KB liées : R-RF-01, P-MM-02, P-MM-03.</p>
+              
+              <div class="cc-foot">Organism: CRA / ARC · Linked KB: <code>R-RF-01</code> <code>P-MM-02</code> <code>P-MM-03</code> · Analyzer: <code>deterministic</code></div>
+              <details><summary>Inspect Diff</summary><pre>(Initial baseline capture into Personal Brain)
+
+(Initial baseline capture into Personal Brain)</pre></details>
+            </div><div class="change-card" data-sev="MINOR">
+              <div class="cc-head">
+                <div>
+                  <span class="pill info">MINOR</span>
+                  <span class="pill muted">BASELINE</span>
+                  <strong style="margin-left:6px;">RRSP / PRPP — Contributing &amp; Deduction Limits</strong>
+                  <span class="sub">(rrsp-contributions)</span>
+                </div>
+                <span class="sub">2026-12-29 17:40:04 UTC</span>
+              </div>
+              <p><strong>EN:</strong> Initial baseline captured for RRSP / PRPP — Contributing &amp; Deduction Limits (CRA / ARC). Cleaned FR and EN snapshots stored in Personal Brain. Linked KB: R-RF-02, R-ACC-01.</p>
+              <p><strong>FR:</strong> Capture initiale enregistrée pour REER / RPAC — Cotiser et plafonds de déduction (CRA / ARC). Versions FR et EN nettoyées dans le cerveau personnel. Pages KB liées : R-RF-02, R-ACC-01.</p>
+              
+              <div class="cc-foot">Organism: CRA / ARC · Linked KB: <code>R-RF-02</code> <code>R-ACC-01</code> · Analyzer: <code>deterministic</code></div>
+              <details><summary>Inspect Diff</summary><pre>(Initial baseline capture into Personal Brain)
+
+(Initial baseline capture into Personal Brain)</pre></details>
+            </div><div class="change-card" data-sev="MINOR">
+              <div class="cc-head">
+                <div>
+                  <span class="pill info">MINOR</span>
+                  <span class="pill muted">BASELINE</span>
+                  <strong style="margin-left:6px;">FHSA — Contributing to Your FHSA</strong>
+                  <span class="sub">(fhsa-limits)</span>
+                </div>
+                <span class="sub">2026-12-29 17:40:02 UTC</span>
+              </div>
+              <p><strong>EN:</strong> Initial baseline captured for FHSA — Contributing to Your FHSA (CRA / ARC). Cleaned FR and EN snapshots stored in Personal Brain. Linked KB: R-RF-02, R-ACC-04.</p>
+              <p><strong>FR:</strong> Capture initiale enregistrée pour CELIAPP — Cotiser à un CELIAPP (CRA / ARC). Versions FR et EN nettoyées dans le cerveau personnel. Pages KB liées : R-RF-02, R-ACC-04.</p>
+              
+              <div class="cc-foot">Organism: CRA / ARC · Linked KB: <code>R-RF-02</code> <code>R-ACC-04</code> · Analyzer: <code>deterministic</code></div>
+              <details><summary>Inspect Diff</summary><pre>(Initial baseline capture into Personal Brain)
+
+(Initial baseline capture into Personal Brain)</pre></details>
+            </div><div class="change-card" data-sev="MINOR">
+              <div class="cc-head">
+                <div>
+                  <span class="pill info">MINOR</span>
+                  <span class="pill muted">BASELINE</span>
+                  <strong style="margin-left:6px;">MP, DB, RRSP, DPSP, ALDA &amp; TFSA Annual Limits Table</strong>
+                  <span class="sub">(registered-plan-limits)</span>
+                </div>
+                <span class="sub">2026-12-29 17:40:00 UTC</span>
+              </div>
+              <p><strong>EN:</strong> Initial baseline captured for MP, DB, RRSP, DPSP, ALDA &amp; TFSA Annual Limits Table (CRA / ARC). Cleaned FR and EN snapshots stored in Personal Brain. Linked KB: R-RF-02, R-ACC-01, R-ACC-03.</p>
+              <p><strong>FR:</strong> Capture initiale enregistrée pour Plafonds annuels CD, PD, REER, RPDB, RVDAA et CELI (CRA / ARC). Versions FR et EN nettoyées dans le cerveau personnel. Pages KB liées : R-RF-02, R-ACC-01, R-ACC-03.</p>
+              
+              <div class="cc-foot">Organism: CRA / ARC · Linked KB: <code>R-RF-02</code> <code>R-ACC-01</code> <code>R-ACC-03</code> · Analyzer: <code>deterministic</code></div>
+              <details><summary>Inspect Diff</summary><pre>(Initial baseline capture into Personal Brain)
+
+(Initial baseline capture into Personal Brain)</pre></details>
+            </div><div class="change-card" data-sev="MINOR">
+              <div class="cc-head">
+                <div>
+                  <span class="pill info">MINOR</span>
+                  <span class="pill muted">BASELINE</span>
+                  <strong style="margin-left:6px;">TFSA — Contributions &amp; Room Overview</strong>
+                  <span class="sub">(tfsa-limits)</span>
+                </div>
+                <span class="sub">2026-12-29 17:39:58 UTC</span>
+              </div>
+              <p><strong>EN:</strong> Initial baseline captured for TFSA — Contributions &amp; Room Overview (CRA / ARC). Cleaned FR and EN snapshots stored in Personal Brain. Linked KB: R-RF-02, R-ACC-03.</p>
+              <p><strong>FR:</strong> Capture initiale enregistrée pour CELI — Cotisations et droits de cotisation (CRA / ARC). Versions FR et EN nettoyées dans le cerveau personnel. Pages KB liées : R-RF-02, R-ACC-03.</p>
+              
+              <div class="cc-foot">Organism: CRA / ARC · Linked KB: <code>R-RF-02</code> <code>R-ACC-03</code> · Analyzer: <code>deterministic</code></div>
+              <details><summary>Inspect Diff</summary><pre>(Initial baseline capture into Personal Brain)
+
+(Initial baseline capture into Personal Brain)</pre></details>
+            </div>
+  </div>
+</section>
+
+<section>
+  <h2>Distribution &amp; Notification Audit</h2>
+  <table>
+    <thead><tr><th>Timestamp (UTC)</th><th>Recipient</th><th>Channel</th><th>Status</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>teams_webhook</code></td>
+              <td><span class="pill muted">SKIPPED_DISABLED</span></td>
+              <td class="sub">Channel disabled in distribution.yaml</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>console</code></td>
+              <td><span class="pill ok">SENT_DRY_RUN</span></td>
+              <td class="sub">Initial baseline captured for Home Buyers&#x27; Plan (HBP) — Eligibility &amp; Withdrawal Limit (CRA / ARC). Cleaned FR and EN sn</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>digest_html</code></td>
+              <td><span class="pill ok">RECORDED</span></td>
+              <td class="sub">digest_2026-12-29_174012.html</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>teams_webhook</code></td>
+              <td><span class="pill muted">SKIPPED_DISABLED</span></td>
+              <td class="sub">Channel disabled in distribution.yaml</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>console</code></td>
+              <td><span class="pill ok">SENT_DRY_RUN</span></td>
+              <td class="sub">Initial baseline captured for RESP — Contributions &amp; Lifetime Limit (CRA / ARC). Cleaned FR and EN snapshots stored in P</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>digest_html</code></td>
+              <td><span class="pill ok">RECORDED</span></td>
+              <td class="sub">digest_2026-12-29_174012.html</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>teams_webhook</code></td>
+              <td><span class="pill muted">SKIPPED_DISABLED</span></td>
+              <td class="sub">Channel disabled in distribution.yaml</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>console</code></td>
+              <td><span class="pill ok">SENT_DRY_RUN</span></td>
+              <td class="sub">Initial baseline captured for RRIF — Receiving Income &amp; Minimum Withdrawals (CRA / ARC). Cleaned FR and EN snapshots sto</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>digest_html</code></td>
+              <td><span class="pill ok">RECORDED</span></td>
+              <td class="sub">digest_2026-12-29_174012.html</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>teams_webhook</code></td>
+              <td><span class="pill muted">SKIPPED_DISABLED</span></td>
+              <td class="sub">Channel disabled in distribution.yaml</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>console</code></td>
+              <td><span class="pill ok">SENT_DRY_RUN</span></td>
+              <td class="sub">Initial baseline captured for RRSP — Tax Rates on Withdrawals (Withholding) (CRA / ARC). Cleaned FR and EN snapshots sto</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>digest_html</code></td>
+              <td><span class="pill ok">RECORDED</span></td>
+              <td class="sub">digest_2026-12-29_174012.html</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>teams_webhook</code></td>
+              <td><span class="pill muted">SKIPPED_DISABLED</span></td>
+              <td class="sub">Channel disabled in distribution.yaml</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>console</code></td>
+              <td><span class="pill ok">SENT_DRY_RUN</span></td>
+              <td class="sub">Initial baseline captured for RRSP / PRPP — Contributing &amp; Deduction Limits (CRA / ARC). Cleaned FR and EN snapshots sto</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>digest_html</code></td>
+              <td><span class="pill ok">RECORDED</span></td>
+              <td class="sub">digest_2026-12-29_174012.html</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>teams_webhook</code></td>
+              <td><span class="pill muted">SKIPPED_DISABLED</span></td>
+              <td class="sub">Channel disabled in distribution.yaml</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>console</code></td>
+              <td><span class="pill ok">SENT_DRY_RUN</span></td>
+              <td class="sub">Initial baseline captured for FHSA — Contributing to Your FHSA (CRA / ARC). Cleaned FR and EN snapshots stored in Person</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>digest_html</code></td>
+              <td><span class="pill ok">RECORDED</span></td>
+              <td class="sub">digest_2026-12-29_174012.html</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>teams_webhook</code></td>
+              <td><span class="pill muted">SKIPPED_DISABLED</span></td>
+              <td class="sub">Channel disabled in distribution.yaml</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>console</code></td>
+              <td><span class="pill ok">SENT_DRY_RUN</span></td>
+              <td class="sub">Initial baseline captured for MP, DB, RRSP, DPSP, ALDA &amp; TFSA Annual Limits Table (CRA / ARC). Cleaned FR and EN snapsho</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>digest_html</code></td>
+              <td><span class="pill ok">RECORDED</span></td>
+              <td class="sub">digest_2026-12-29_174012.html</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>teams_webhook</code></td>
+              <td><span class="pill muted">SKIPPED_DISABLED</span></td>
+              <td class="sub">Channel disabled in distribution.yaml</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>console</code></td>
+              <td><span class="pill ok">SENT_DRY_RUN</span></td>
+              <td class="sub">Initial baseline captured for TFSA — Contributions &amp; Room Overview (CRA / ARC). Cleaned FR and EN snapshots stored in Pe</td>
+            </tr><tr>
+              <td>2026-12-29 17:40:12</td>
+              <td>Knowledge Steward</td>
+              <td><code>digest_html</code></td>
+              <td><span class="pill ok">RECORDED</span></td>
+              <td class="sub">digest_2026-12-29_174012.html</td>
+            </tr></tbody>
+  </table>
+</section>
+
+<script>
+function filterSev(sev, btn) {
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.change-card').forEach(c => {
+    c.style.display = (sev === 'ALL' || c.dataset.sev === sev) ? 'block' : 'none';
+  });
+}
+</script>
+</body>
+</html>

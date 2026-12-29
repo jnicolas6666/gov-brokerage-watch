@@ -1,0 +1,56 @@
+# CanGovWatch — Stakeholder Distribution & Alert Routing Rules
+# Controls WHO gets notified, on WHICH topics, at WHAT minimum severity, and via WHICH channels.
+# Severities in order: MINOR < MODERATE < CRITICAL
+
+channels:
+  digest_html:
+    enabled: true
+    output_dir: "output/digests"
+  console:
+    enabled: true
+  teams_webhook:
+    enabled: false          # Set true + TEAMS_WEBHOOK_URL in .env to push live Teams cards
+    env_var: "TEAMS_WEBHOOK_URL"
+  email_smtp:
+    enabled: false          # Set true + SMTP_* vars in .env to send real emails
+
+subscribers:
+  - id: kb-steward
+    name: "Knowledge Steward"
+    role: "Knowledge Steward"
+    email: "steward@brokerage.example"
+    categories: ["*"]       # All categories
+    min_severity: "MINOR"
+    notify_on_desync: true
+    notify_on_broken_link: true
+    channels: ["digest_html", "console", "teams_webhook"]
+
+  - id: fiscal-sme
+    name: "Équipe Fiscalité / Tax SME"
+    role: "SME Validator — Fiscal"
+    email: "fiscal-sme@brokerage.example"
+    categories: ["tax-limits", "withholding-tax", "retirement-rules"]
+    min_severity: "MODERATE"
+    notify_on_desync: true
+    notify_on_broken_link: false
+    channels: ["digest_html", "email_smtp"]
+
+  - id: compliance-team
+    name: "Conformité & Affaires Réglementaires"
+    role: "Compliance"
+    email: "compliance@brokerage.example"
+    categories: ["regulatory", "withholding-tax"]
+    min_severity: "CRITICAL"
+    notify_on_desync: false
+    notify_on_broken_link: false
+    channels: ["digest_html", "email_smtp", "teams_webhook"]
+
+  - id: frontline-ops
+    name: "Opérations & Agents Première Ligne"
+    role: "Front-Line Operations"
+    email: "ops-frontline@brokerage.example"
+    categories: ["tax-limits", "withholding-tax", "retirement-rules"]
+    min_severity: "CRITICAL"
+    notify_on_desync: false
+    notify_on_broken_link: false
+    channels: ["digest_html", "teams_webhook"]
