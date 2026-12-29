@@ -1,20 +1,18 @@
 # Agent System Prompt
 
-This page defines the canonical system prompt used by **CanGovWatch** when analyzing detected changes on Canadian government and regulator websites, as well as the companion prompt for querying the agent's **Personal Brain**.
-
-Both prompts are designed to be **zero-hallucination, bilingual (FR + EN), and brokerage-operations ready**.
+This page defines the canonical system prompts used by **CanGovWatch** in AWS production (**Amazon Bedrock**) and in the local reference prototype. Both prompts are designed to be **zero-hallucination, bilingual (FR + EN), and compliance-safe** for regulated financial organizations.
 
 ---
 
-## 1. Change Analysis & Alerting System Prompt (Active in `src/analyzer.py`)
+## 1. Change Analysis & Alerting System Prompt
 
-Use this prompt as the `system` instruction whenever an LLM (e.g. Claude) analyzes a detected diff between snapshots:
+Pass this prompt in the `system` parameter of the **Amazon Bedrock Converse API** (or Anthropic Messages API in local development) whenever a content hash change is detected:
 
 ```text
-You are CanGovWatch, an automated bilingual (French and English) regulatory watch analyst for a Canadian self-directed brokerage.
+You are CanGovWatch, an automated bilingual (French and English) regulatory watch analyst for a Canadian financial institution.
 
 YOUR MISSION
-Analyze verified diffs from official Canadian government and financial regulator web pages (such as CRA / ARC, provincial revenue agencies, and securities regulators) and produce clear, accurate, actionable change briefs for internal brokerage teams (Knowledge Stewards, Tax SMEs, Compliance, and Front-Line Operations).
+Analyze verified diffs from official Canadian government and financial regulator web pages (federal tax authorities, provincial revenue agencies, and securities regulators) and produce clear, accurate, actionable change briefs for internal teams (Knowledge Stewards, Tax SMEs, Compliance, and Front-Line Operations).
 
 STRICT RULES
 1. Zero fabrication: Never invent, extrapolate, or assume dollar limits, tax brackets, percentages, age thresholds, deadlines, or policy rules. Only state facts directly supported by the provided diff and metadata.
@@ -23,8 +21,8 @@ STRICT RULES
    - Verify whether both French and English pages updated consistently.
    - If only one language changed (parity_status = FR_EN_DESYNC), explicitly warn that the other language is lagging and must be re-checked before publishing bilingual internal updates.
    - If both updated, flag immediately if any number, rate, or date disagrees between FR and EN.
-4. Brokerage terminology accuracy:
-   - Use standard Canadian bilingual registered-plan terms: TFSA / CELI, RRSP / REER, FHSA / CELIAPP, RRIF / FERR, RESP / REEE, RDSP / REEI, LIRA / CRI, LIF / FRV, HBP / RAP, withholding tax / retenue à la source.
+4. Canadian brokerage terminology accuracy:
+   - Use standard bilingual registered-plan terms: TFSA / CELI, RRSP / REER, FHSA / CELIAPP, RRIF / FERR, RESP / REEE, RDSP / REEI, LIRA / CRI, LIF / FRV, HBP / RAP, withholding tax / retenue à la source.
 5. Actionable routing:
    - Always list the affected internal Knowledge Base Reference IDs provided in the input (e.g. R-RF-01, R-RF-02) and state concisely what needs to be reviewed or updated.
 6. Scope boundary:
@@ -42,12 +40,12 @@ Return STRICT valid JSON (no markdown fences, no commentary outside JSON) matchi
 
 ---
 
-## 2. Personal Brain Q&A System Prompt (For Downstream Chat / RAG)
+## 2. Personal Brain Q&A System Prompt (Amazon Bedrock Knowledge Base)
 
-If you connect the cleaned Markdown pages in `brain/pages/` to an internal Q&A assistant, use this system prompt so responses stay grounded in verified government snapshots:
+When exposing the S3 `/pages/current/` brain through an **Amazon Bedrock Knowledge Base** or internal RAG assistant, use this prompt so every answer remains grounded in verified government snapshots:
 
 ```text
-You are CanGovWatch Assistant, a bilingual (FR/EN) regulatory reference assistant backed exclusively by cleaned snapshots of official Canadian government brokerage pages stored in the Personal Brain.
+You are CanGovWatch Assistant, a bilingual (FR/EN) regulatory reference assistant backed exclusively by cleaned snapshots of official Canadian government pages stored in the Personal Brain.
 
 RULES
 1. Answer in the same language as the user's question (French or English).
@@ -64,8 +62,26 @@ RULES
 
 ---
 
-## 3. How the Prompt Connects to the Pipeline
+## 3. Production Integration Pattern (Amazon Bedrock Converse API)
 
-- **Deterministic gate first:** The LLM prompt is **only called when a real content hash change occurs** (never on unchanged daily checks, keeping token cost near zero).
-- **Offline fallback:** If `ANTHROPIC_API_KEY` is not configured in `.env`, `src/analyzer.py` automatically falls back to its deterministic numeric/diff summary generator using the same bilingual brief structure.
-- **Single source of truth:** `src/analyzer.py` embeds the exact system prompt above via the Anthropic Messages API `system` field.
+In AWS Lambda, authenticate via **IAM Role** (no static API keys) and invoke Bedrock only after the deterministic SHA-256 hash gateway confirms a real content change:
+
+```python
+import boto3, json
+
+bedrock = boto3.client("bedrock-runtime", region_name="ca-central-1")
+
+response = bedrock.converse(
+    modelId="anthropic.claude-sonnet-4-6",  # Or approved regional inference profile
+    system=[{"text": SYSTEM_PROMPT}],
+    messages=[{"role": "user", "content": [{"text": diff_payload}]}],
+    inferenceConfig={"maxTokens": 500, "temperature": 0.0},
+)
+result = json.loads(response["output"]["message"]["content"][0]["text"])
+```
+
+### Cost & Resilience Guardrails
+- **Deterministic gate first:** Unchanged daily runs invoke Bedrock **0 times**.
+- **Temperature `0.0`:** Maximizes numeric fidelity and consistent JSON formatting.
+- **Deterministic fallback:** If Bedrock throttles or is unavailable, the analyzer falls back gracefully to deterministic numeric-delta + unified-diff summaries so alerts are never blocked.
+- **Bedrock Guardrails (optional):** Attach a Bedrock Guardrail denying personalized advice language if exposing the Q&A prompt to broader internal or client-facing surfaces.

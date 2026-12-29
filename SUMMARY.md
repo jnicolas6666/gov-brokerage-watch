@@ -2,14 +2,15 @@
 
 * [CanGovWatch — Overview](README.md)
 
-## Architecture & Design
-* [Concept & System Architecture](docs/CONCEPT_AND_ARCHITECTURE.md)
+## Architecture & AWS Production Design
+* [Concept & Production Architecture (AWS)](docs/CONCEPT_AND_ARCHITECTURE.md)
+* [AWS Production Deployment Blueprint](docs/AWS_PRODUCTION_DEPLOYMENT.md)
 * [BPMN 2.0 Process Map](docs/BPMN_PROCESS.md)
 * [Agent System Prompt](docs/SYSTEM_PROMPT.md)
 
 ## Setup & Operations
 * [Configuration & Bilingual Watchlist](docs/CONFIGURATION.md)
-* [CLI, Daily Scheduler & Alerts](docs/OPERATIONS.md)
+* [Operations, Scheduling & Verification](docs/OPERATIONS.md)
 
 ## Personal Brain & Live Output
 * [Personal Brain & Data Model](docs/PERSONAL_BRAIN.md)
